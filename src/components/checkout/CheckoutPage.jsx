@@ -231,7 +231,7 @@ export default function CheckoutPage({
   }, [cartItems]);
 
   // -------------------------------------------------------------
-  // Customer First Order Status (Free Shipping on >= 599)
+  // Customer First Order Status (Free Shipping on >= 399)
   // -------------------------------------------------------------
   const [firstOrderData, setFirstOrderData] = useState(null);
   const [isCheckingFirstOrder, setIsCheckingFirstOrder] = useState(false);
@@ -269,13 +269,14 @@ export default function CheckoutPage({
   const isFirstOrderFreeEligible = useMemo(() => {
     return Boolean(
       firstOrderData?.is_first_order === true &&
-      (subtotal >= (firstOrderData?.free_shipping?.min_order_amount || 599) ||
-        firstOrderData?.free_shipping?.eligible === true)
+      (subtotal >= (firstOrderData?.free_shipping?.min_order_amount || 399) ||
+        firstOrderData?.free_shipping?.eligible === true ||
+        subtotal >= 399)
     );
   }, [firstOrderData, subtotal]);
 
   const shippingCost = useMemo(() => {
-    // 1. Priority: Free shipping on first order >= 599
+    // 1. Priority: Free shipping on first order >= 399
     if (isFirstOrderFreeEligible) {
       return 0;
     }

@@ -455,7 +455,7 @@ export default function CheckoutShippingStep({
               </span>
             </p>
             <p className="text-[11px] text-emerald-800 mt-0.5">
-              As a new devotee placing your 1st order above ₹599, express delivery is completely <strong>FREE</strong>.
+              As a new devotee placing your 1st order above ₹399, express delivery is completely <strong>FREE</strong>.
             </p>
           </div>
         </div>
@@ -466,10 +466,10 @@ export default function CheckoutShippingStep({
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-stone-900">
-              First Order Special: Get FREE Shipping on ₹599+
+              First Order Special: Get FREE Shipping on ₹399+
             </p>
             <p className="text-[11px] text-amber-900 mt-0.5">
-              Add <strong>₹{Math.max(0, (firstOrderData?.free_shipping?.min_order_amount || 599) - orderAmount).toFixed(2)}</strong> more to unlock free delivery on your first order!
+              Add <strong>₹{Math.max(0, (firstOrderData?.free_shipping?.min_order_amount || 399) - orderAmount).toFixed(2)}</strong> more to unlock free delivery on your first order!
             </p>
           </div>
         </div>

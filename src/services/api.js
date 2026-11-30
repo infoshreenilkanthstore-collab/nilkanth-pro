@@ -1229,7 +1229,7 @@ export async function fetchShippingRates(payload = {}) {
 }
 
 /**
- * Check if customer is eligible for first-order benefits (e.g. Free shipping above ₹599)
+ * Check if customer is eligible for first-order benefits (e.g. Free shipping above ₹399)
  * GET /customer/first-order-status?phone=...&order_amount=...
  */
 export async function fetchFirstOrderStatus({ phone, order_amount }) {
@@ -1242,6 +1242,7 @@ export async function fetchFirstOrderStatus({ phone, order_amount }) {
   }
 
   const amount = Number(order_amount || 0);
+  const FIRST_ORDER_FREE_SHIPPING_MIN = 399;
 
   try {
     const customerToken = localStorage.getItem("customer_token");
@@ -1265,7 +1266,7 @@ export async function fetchFirstOrderStatus({ phone, order_amount }) {
     if (res.ok && data.success && data.data) {
       const isFirst = Boolean(data.data.is_first_order);
       const freeShippingObj = data.data.free_shipping || {};
-      const eligible = Boolean(freeShippingObj.eligible ?? (isFirst && amount >= 599));
+      const eligible = Boolean(isFirst && amount >= FIRST_ORDER_FREE_SHIPPING_MIN);
 
       return {
         success: true,
@@ -1275,16 +1276,15 @@ export async function fetchFirstOrderStatus({ phone, order_amount }) {
         free_shipping: {
           eligible,
           enabled: freeShippingObj.enabled ?? true,
-          min_order_amount: Number(freeShippingObj.min_order_amount || 599),
+          min_order_amount: FIRST_ORDER_FREE_SHIPPING_MIN,
           current_order_amount: amount,
           amount_needed_for_free_shipping: Number(
-            freeShippingObj.amount_needed_for_free_shipping ?? Math.max(0, 599 - amount)
+            Math.max(0, FIRST_ORDER_FREE_SHIPPING_MIN - amount)
           ),
           message:
-            freeShippingObj.message ||
-            (eligible
-              ? "Eligible for Free Shipping on first order (Cart total >= ₹599.00)"
-              : `Add ₹${Math.max(0, 599 - amount).toFixed(2)} more to qualify for Free Shipping on your first order`),
+            eligible
+              ? `Eligible for Free Shipping on first order (Cart total >= ₹${FIRST_ORDER_FREE_SHIPPING_MIN}.00)`
+              : `Add ₹${Math.max(0, FIRST_ORDER_FREE_SHIPPING_MIN - amount).toFixed(2)} more to qualify for Free Shipping on your first order`,
         },
       };
     }
