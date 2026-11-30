@@ -1,16 +1,24 @@
 import React from "react";
 
 export default function AnnouncementBar() {
+  const announcements = [
+    "Free Shipping On First Order Above ₹399 🚚✨",
+    "Free Shipping On Orders Above ₹999 🚚✨",
+  ];
+
+  // Repeat items evenly for a seamless infinite marquee scroll
+  const marqueeItems = [...Array(8)].flatMap(() => announcements);
+
   return (
     <div>
       <div className="bg-[#700b10] text-white py-1.5 overflow-hidden flex items-center shadow-md select-none sticky top-0 z-50 fixed">
         <div className="animate-marquee flex items-center">
-          {[...Array(10)].map((_, i) => (
+          {marqueeItems.map((text, i) => (
             <span
               key={i}
-              className="font-nunito mx-12 sm:mx-14 text-[11px] sm:text-xs md:text-[13px] font-medium tracking-widest whitespace-nowrap"
+              className="font-nunito mx-10 sm:mx-14 text-[11px] sm:text-xs md:text-[13px] font-medium tracking-widest whitespace-nowrap"
             >
-              Free Shipping On Orders Above ₹999 🚚✨
+              {text}
             </span>
           ))}
         </div>
