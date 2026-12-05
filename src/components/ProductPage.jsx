@@ -19,7 +19,7 @@ import {
   Truck,
 } from "lucide-react";
 import { fetchProductByIdOrHandle, fetchProducts } from "../services/api";
-import { trackPageView, trackProductView, trackAddToCart, trackInitiateCheckout, removeProductSchema } from "../services/analytics";
+import { trackProductView, removeProductSchema } from "../services/analytics";
 import ProductCard from "./ProductCard";
 import BestSellerSection from "./BestSellerSection";
 import ProductReviewSection from "./ProductReviewSection";
@@ -68,9 +68,6 @@ export default function ProductPage({
     let isMounted = true;
     setLoading(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    // Track page view for the product URL
-    trackPageView(window.location.href);
 
     fetchProductByIdOrHandle(productHandle)
       .then((res) => {
@@ -412,9 +409,6 @@ export default function ProductPage({
     setAddedNotice(true);
     setTimeout(() => setAddedNotice(false), 2500);
 
-    // ── Fire GA4 add_to_cart + Meta Pixel AddToCart ──
-    trackAddToCart(product, selectedVariant, quantity);
-
     await addToCart({
       product,
       variantId: selectedVariant?.id || null,
@@ -426,30 +420,8 @@ export default function ProductPage({
   const handleBuyNow = async () => {
     if (!product) return;
     const variant = selectedVariant || product?.variants?.[0] || null;
-    const price = Number(
-      variant?.price?.amount ||
-      variant?.price ||
-      product.price ||
-      product.priceRange?.minVariantPrice?.amount ||
-      0
-    );
 
-    // ── 1. Fire GA4 add_to_cart + Meta Pixel AddToCart ──
-    trackAddToCart(product, variant, quantity);
-
-    // ── 2. Fire GA4 begin_checkout + Meta Pixel InitiateCheckout ──
-    const itemData = [
-      {
-        product_id: product.id || product.product_id,
-        id: product.id || product.product_id,
-        title: product.title || product.product_title || product.name,
-        price: price,
-        quantity: quantity,
-      },
-    ];
-    trackInitiateCheckout(itemData, price * quantity);
-
-    // ── 3. Add to cart in state without opening drawer ──
+    // ── 1. Add to cart in state without opening drawer (fires AddToCart once) ──
     await addToCart({
       product,
       variantId: variant?.id || null,
@@ -457,7 +429,7 @@ export default function ProductPage({
       openDrawer: false,
     });
 
-    // ── 4. Redirect immediately to checkout page ──
+    // ── 2. Redirect immediately to checkout page (fires InitiateCheckout once) ──
     if (onNavigate) {
       onNavigate("checkout");
     }

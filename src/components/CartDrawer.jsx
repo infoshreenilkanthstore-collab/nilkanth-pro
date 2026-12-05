@@ -15,7 +15,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { trackInitiateCheckout } from "../services/analytics";
 import { fetchProducts } from "../services/api";
 
 const FREE_SHIPPING_THRESHOLD = 999;
@@ -618,7 +617,6 @@ export default function CartDrawer({ onNavigate, onSelectProduct }) {
                   <button
                     type="button"
                     onClick={() => {
-                      trackInitiateCheckout(cartItems, cartTotal);
                       closeCart();
                       onNavigate?.("checkout");
                     }}

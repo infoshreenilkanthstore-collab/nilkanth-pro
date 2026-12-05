@@ -87,11 +87,6 @@ export default function App() {
     }
   }, []);
 
-  // ── Track initial page view on app load ──
-  useEffect(() => {
-    trackPageView();
-  }, []);
-
   // Helper to extract page, collection handle, and product handle from window.location
   const getRouteInfo = () => {
     const pathname = window.location.pathname.toLowerCase();
